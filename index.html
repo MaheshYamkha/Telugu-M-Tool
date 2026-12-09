@@ -12,7 +12,7 @@
   * { box-sizing: border-box; }
   body {
     margin: 0; padding: 16px; background: var(--bg); color: var(--ink);
-    font-family: "Noto Sans Telugu", system-ui, sans-serif;
+    font-family: "Times New Roman", system-ui, sans-serif;
   }
   main { max-width: 560px; margin: 0 auto; }
   h1 { font-family: Anton, sans-serif; font-weight: 400; font-size: 2.2rem; margin: 8px 0 4px; }
@@ -28,7 +28,7 @@
   input[type=color] { width: 56px; height: 40px; border: 2px solid var(--ink); border-radius: 8px; padding: 2px; }
   button {
     width: 100%; padding: 14px; font-size: 1.1rem; font-family: Anton, sans-serif; letter-spacing: .5px;
-    background: var(--ink); color: #fff; border: 0; border-radius: 10px;
+    background: var(--ink); color: #722F37; border: 0; border-radius: 10px;
   }
   button:focus-visible, input:focus-visible { outline: 3px solid #E4572E; outline-offset: 2px; }
   canvas { width: 100%; height: auto; display: none; border-radius: 8px; }
@@ -37,9 +37,8 @@
 </head>
 <body>
 <main>
-  <h1>Telugu Meme Maker</h1>
+  <h1>Telugu AAGAMM Meme Maker</h1>
   <p class="sub">Pick an image, type your text, download the meme.</p>
-
   <div class="card">
     <label for="file">1. Choose an image</label>
     <input type="file" id="file" accept="image/*">
@@ -54,7 +53,7 @@
     <input type="range" id="size" min="4" max="14" value="8">
 
     <label for="color">Text color</label>
-    <input type="color" id="color" value="#ffffff">
+    <input type="color" id="color" value="#A7A7A7">
   </div>
 
   <div class="card">
