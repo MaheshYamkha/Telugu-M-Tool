@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telugu Meme Maker</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+Telugu:wght@800&display=swap" rel="stylesheet">
+<style>
+  /* TRY CHANGING: these three colors restyle the whole page */
+  :root { --bg: #FFD23F; --ink: #1B1464; --card: #ffffff; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px; background: var(--bg); color: var(--ink);
+    font-family: "Noto Sans Telugu", system-ui, sans-serif;
+  }
+  main { max-width: 560px; margin: 0 auto; }
+  h1 { font-family: Anton, sans-serif; font-weight: 400; font-size: 2.2rem; margin: 8px 0 4px; }
+  p.sub { margin: 0 0 16px; }
+  .card { background: var(--card); border: 3px solid var(--ink); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  label { display: block; font-weight: 800; margin: 10px 0 4px; }
+  label:first-child { margin-top: 0; }
+  input[type=text], input[type=file] {
+    width: 100%; padding: 10px; font-size: 1rem; font-family: inherit;
+    border: 2px solid var(--ink); border-radius: 8px;
+  }
+  input[type=range] { width: 100%; }
+  input[type=color] { width: 56px; height: 40px; border: 2px solid var(--ink); border-radius: 8px; padding: 2px; }
+  button {
+    width: 100%; padding: 14px; font-size: 1.1rem; font-family: Anton, sans-serif; letter-spacing: .5px;
+    background: var(--ink); color: #fff; border: 0; border-radius: 10px;
+  }
+  button:focus-visible, input:focus-visible { outline: 3px solid #E4572E; outline-offset: 2px; }
+  canvas { width: 100%; height: auto; display: none; border-radius: 8px; }
+  #hint { margin: 0; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Telugu Meme Maker</h1>
+  <p class="sub">Pick an image, type your text, download the meme.</p>
+
+  <div class="card">
+    <label for="file">1. Choose an image</label>
+    <input type="file" id="file" accept="image/*">
+
+    <label for="top">2. Top text</label>
+    <input type="text" id="top" placeholder="Type top text (Telugu or English)">
+
+    <label for="bottom">3. Bottom text</label>
+    <input type="text" id="bottom" placeholder="Type bottom text">
+
+    <label for="size">Text size</label>
+    <input type="range" id="size" min="4" max="14" value="8">
+
+    <label for="color">Text color</label>
+    <input type="color" id="color" value="#ffffff">
+  </div>
+
+  <div class="card">
+    <p id="hint">Your meme will appear here after you choose an image.</p>
+    <canvas id="meme"></canvas>
+  </div>
+
+  <button id="download">Download meme</button>
+</main>
+
+<script>
+  const canvas = document.getElementById('meme');
+  const ctx = canvas.getContext('2d');
+  const img = new Image();
+  const $ = id => document.getElementById(id);
+  let hasImage = false;
+
+  // When a photo is picked, load it and draw the meme
+  $('file').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    img.onload = () => { hasImage = true; draw(); };
+    img.src = URL.createObjectURL(file);
+  });
+
+  // Redraw whenever any input changes
+  ['top', 'bottom', 'size', 'color'].forEach(id => $(id).addEventListener('input', draw));
+
+  // Split long text into lines that fit the image width
+  function wrap(text, maxWidth) {
+    const words = text.split(/\s+/).filter(Boolean);
+    const lines = [];
+    let line = '';
+    for (const word of words) {
+      const test = line ? line + ' ' + word : word;
+      if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = word; }
+      else { line = test; }
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  // Draw one block of text at the top or bottom
+  function drawText(text, where) {
+    if (!text.trim()) return;
+    const fontSize = canvas.width * $('size').value / 100;
+    const lineHeight = fontSize * 1.2;
+    const margin = canvas.width * 0.03;
+
+    // Anton for English, Noto Sans Telugu is used automatically for Telugu letters
+    ctx.font = fontSize + 'px Anton, "Noto Sans Telugu", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = fontSize / 7;
+    ctx.strokeStyle = '#000000';   // TRY CHANGING: the outline color
+    ctx.fillStyle = $('color').value;
+
+    const lines = wrap(text.toUpperCase(), canvas.width - margin * 2);
+    let y = where === 'top' ? margin : canvas.height - margin - lines.length * lineHeight;
+    for (const line of lines) {
+      ctx.strokeText(line, canvas.width / 2, y);
+      ctx.fillText(line, canvas.width / 2, y);
+      y += lineHeight;
+    }
+  }
+
+  function draw() {
+    if (!hasImage) return;
+    const scale = Math.min(1, 1080 / img.naturalWidth);   // keep the file size reasonable
+    canvas.width = img.naturalWidth * scale;
+    canvas.height = img.naturalHeight * scale;
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    drawText($('top').value, 'top');
+    drawText($('bottom').value, 'bottom');
+    canvas.style.display = 'block';
+    $('hint').style.display = 'none';
+  }
+
+  // Download the finished meme as a PNG
+  $('download').addEventListener('click', () => {
+    if (!hasImage) { alert('Choose an image first.'); return; }
+    canvas.toBlob(blob => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'my-meme.png';
+      a.click();
+    });
+  });
+
+  // Make sure both fonts are loaded before the first draw
+  Promise.all([
+    document.fonts.load('40px Anton'),
+    document.fonts.load('40px "Noto Sans Telugu"', 'అ')
+  ]).then(draw);
+</script>
+</body>
+</html>
